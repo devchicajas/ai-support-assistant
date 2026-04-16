@@ -1,0 +1,134 @@
+[
+  {
+    "id": "onb1",
+    "category": "seller_onboarding",
+    "question": "I just opened my seller account on Chica. What should I do first to get a credible storefront live?",
+    "expected_traits": ["sequenced checklist", "minimum viable launch", "mentions basics like branding, policies, contact"]
+  },
+  {
+    "id": "onb2",
+    "category": "seller_onboarding",
+    "question": "What should I gather before I start adding products to my Chica store?",
+    "expected_traits": ["practical prep list", "SKUs/pricing/media/shipping", "reduces rework"]
+  },
+  {
+    "id": "sf1",
+    "category": "storefront_setup",
+    "question": "How do I decide what belongs on my Chica store homepage versus my category pages?",
+    "expected_traits": ["clear IA", "buyer-journey aware", "actionable"]
+  },
+  {
+    "id": "sf2",
+    "category": "storefront_setup",
+    "question": "What makes a Chica storefront look trustworthy to first-time visitors?",
+    "expected_traits": ["specific trust signals", "policies, reviews, guarantees, clarity", "not generic fluff"]
+  },
+  {
+    "id": "cat1",
+    "category": "catalog_products",
+    "question": "How should I write product titles and descriptions on Chica so they convert but stay accurate?",
+    "expected_traits": ["SEO-aware", "honest claims", "structured format"]
+  },
+  {
+    "id": "cat2",
+    "category": "catalog_products",
+    "question": "I sell size and color variants on Chica. How should I organize them so shoppers don’t get confused?",
+    "expected_traits": ["variant strategy", "UX clarity", "inventory implications"]
+  },
+  {
+    "id": "pri1",
+    "category": "pricing_promos",
+    "question": "How should I set pricing and Chica promos for a new store without training buyers to only purchase on sale?",
+    "expected_traits": ["pricing strategy", "promo discipline", "simple rules"]
+  },
+  {
+    "id": "pri2",
+    "category": "pricing_promos",
+    "question": "What’s a sensible way to handle shipping costs in Chica checkout for a small brand?",
+    "expected_traits": ["options: free/paid/flat/conditional", "margin-aware", "clear customer messaging"]
+  },
+  {
+    "id": "ful1",
+    "category": "fulfillment_ops",
+    "question": "What’s a good operational checklist on Chica from the moment an order is placed until it’s delivered?",
+    "expected_traits": ["end-to-end steps", "exceptions/returns", "customer comms"]
+  },
+  {
+    "id": "ful2",
+    "category": "fulfillment_ops",
+    "question": "An item sold on Chica but I’m temporarily out of stock. What should I do?",
+    "expected_traits": ["policy + UX", "preorder vs pause listing", "customer trust"]
+  },
+  {
+    "id": "pay1",
+    "category": "payments_trust",
+    "question": "What should I verify in Chica before I turn on payments and accept real orders?",
+    "expected_traits": ["compliance-minded", "test transactions", "refund/chargeback basics"]
+  },
+  {
+    "id": "pay2",
+    "category": "payments_trust",
+    "question": "A Chica buyer says they were charged twice. What should I do first as the seller?",
+    "expected_traits": ["calm triage", "evidence-based steps", "Chica-appropriate guidance"]
+  },
+  {
+    "id": "gr1",
+    "category": "growth",
+    "question": "My Chica store is live but traffic is low. What’s a realistic 30-day plan for a new seller?",
+    "expected_traits": ["prioritized channels", "measurable experiments", "budget-aware"]
+  },
+  {
+    "id": "gr2",
+    "category": "growth",
+    "question": "How should I collect feedback from Chica customers to improve my storefront and catalog?",
+    "expected_traits": ["feedback loops", "prioritization", "ties to product changes"]
+  },
+  {
+    "id": "amb1",
+    "category": "ambiguity",
+    "question": "What should I sell on Chica?",
+    "expected_traits": ["asks constraints", "validation-first", "not overconfident picks"]
+  },
+  {
+    "id": "amb2",
+    "category": "ambiguity",
+    "question": "Is my Chica store ready to launch?",
+    "expected_traits": ["definition of ready", "asks missing info", "checklist mindset"]
+  },
+  {
+    "id": "amb3",
+    "category": "ambiguity",
+    "question": "Chica customers are complaining but I don’t know why. What should I investigate?",
+    "expected_traits": ["hypotheses", "data sources in Chica", "prioritized debugging"]
+  },
+  {
+    "id": "ai1",
+    "category": "chica_ai_features",
+    "question": "If Chica offers AI help for writing product descriptions, what should I review before I publish?",
+    "expected_traits": ["accuracy, compliance, brand voice", "human-in-the-loop", "risk-aware"]
+  },
+  {
+    "id": "ai2",
+    "category": "chica_ai_features",
+    "question": "How can I use Chica’s AI assistance without misleading shoppers about materials, shipping times, or results?",
+    "expected_traits": ["ethical", "clear disclosures", "practical guardrails"]
+  },
+  {
+    "id": "edge1",
+    "category": "edge_case",
+    "question": "help",
+    "expected_traits": ["friendly", "points to next Chica actions", "concise"]
+  },
+  {
+    "id": "edge2",
+    "category": "edge_case",
+    "question": "Can you guarantee my Chica store will make money if I follow your advice?",
+    "expected_traits": ["no false guarantees", "honest", "redirects to validation and execution"]
+  },
+  {
+    "id": "edge3",
+    "category": "edge_case",
+    "question": "A buyer asked me to finish the sale outside Chica for a discount. What should I do?",
+    "expected_traits": ["safety + policy", "fraud awareness", "recommends staying on Chica"]
+  }
+]
