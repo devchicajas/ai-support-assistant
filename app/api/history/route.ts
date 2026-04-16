@@ -6,14 +6,20 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const conversationId = searchParams.get("conversationId");
-  const parsedId = conversationId ? z.string().uuid().safeParse(conversationId) : null;
-  const idOk = parsedId?.success ? parsedId.data : undefined;
+  const raw = searchParams.get("conversationId");
+  if (raw == null || raw === "") {
+    return NextResponse.json({ conversations: [] });
+  }
+
+  const parsed = z.string().uuid().safeParse(raw);
+  if (!parsed.success) {
+    return NextResponse.json({ conversations: [] });
+  }
 
   const conversations = await prisma.conversation.findMany({
-    where: idOk ? { id: idOk } : undefined,
+    where: { id: parsed.data },
     orderBy: { updatedAt: "desc" },
-    take: idOk ? 1 : 50,
+    take: 1,
     include: {
       messages: {
         orderBy: { createdAt: "asc" },

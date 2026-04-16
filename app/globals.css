@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f4f0e8;
+  --surface-2: #fffcf7;
+  --surface-user: #e3efe0;
+  --surface-bot: #fff5f8;
+  --surface-badge: #f0ebe3;
+  --ink: #243024;
+  --ink-muted: #5a6656;
+  --matcha: #5b8a6a;
+  --matcha-deep: #3d6b4d;
+  --matcha-glow: #8fbc8f;
+  --strawberry: #e85571;
+  --strawberry-deep: #c43d5a;
+  --strawberry-soft: #fce4ea;
+  --line: #c5d9bf;
+  --line-strong: #9fb89a;
+  --danger: #c43d5a;
+  --warn: #c9782a;
+  --sky-tint: #6b9bd1;
+}
+
+.dark {
+  --surface: #0f1411;
+  --surface-2: #171f19;
+  --surface-user: #15231a;
+  --surface-bot: #23181c;
+  --surface-badge: #1f2920;
+  --ink: #e8f0e6;
+  --ink-muted: #9aaa94;
+  --matcha: #7cb88a;
+  --matcha-deep: #a8d4b4;
+  --matcha-glow: #5a9e6c;
+  --strawberry: #ff8fab;
+  --strawberry-deep: #ff6b8d;
+  --strawberry-soft: #3d252c;
+  --line: #2a3d30;
+  --line-strong: #3d5244;
+  --danger: #ff8fab;
+  --warn: #e8a85c;
+  --sky-tint: #7eb8e8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-user: var(--surface-user);
+  --color-surface-bot: var(--surface-bot);
+  --color-surface-badge: var(--surface-badge);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-matcha: var(--matcha);
+  --color-matcha-deep: var(--matcha-deep);
+  --color-matcha-glow: var(--matcha-glow);
+  --color-strawberry: var(--strawberry);
+  --color-strawberry-deep: var(--strawberry-deep);
+  --color-strawberry-soft: var(--strawberry-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-sky-tint: var(--sky-tint);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--surface);
+  color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 100% -20%, rgb(232 85 113 / 0.08), transparent 50%),
+    radial-gradient(ellipse 90% 60% at -10% 110%, rgb(91 138 106 / 0.12), transparent 45%);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html.dark body {
+  background-image:
+    radial-gradient(ellipse 120% 80% at 100% -20%, rgb(255 143 171 / 0.06), transparent 50%),
+    radial-gradient(ellipse 90% 60% at -10% 110%, rgb(124 184 138 / 0.08), transparent 45%);
 }

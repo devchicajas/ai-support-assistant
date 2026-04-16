@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 import { AskBox } from "@/components/AskBox";
 import { MessageList, type ChatRow, type UiMessageStatus } from "@/components/MessageList";
 import type { ClientEvaluationPayload, GraderResult } from "@/types/evaluation";
+
+const SESSION_CONVERSATION_KEY = "product_ai_assistant_conversation_id";
 
 type HistoryConversation = {
   id: string;
@@ -45,30 +48,34 @@ function mapDbStatusToUi(status: string, role: "USER" | "ASSISTANT"): UiMessageS
   }
 }
 
-function latestConversation(history: HistoryConversation[]): HistoryConversation | null {
-  if (!history.length) return null;
-  return history[0] ?? null;
-}
-
 export function ChatWindow() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [rows, setRows] = useState<ChatRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const refreshHistory = useCallback(async () => {
+  const refreshHistory = useCallback(async (conversationIdToLoad: string | null) => {
     setLoadError(null);
+    if (!conversationIdToLoad) {
+      setRows([]);
+      setConversationId(null);
+      return;
+    }
     try {
-      const res = await fetch("/api/history");
+      const res = await fetch(
+        `/api/history?conversationId=${encodeURIComponent(conversationIdToLoad)}`,
+      );
       if (!res.ok) throw new Error("Failed to load history");
       const data = (await res.json()) as { conversations: HistoryConversation[] };
-      const conv = latestConversation(data.conversations);
+      const conv = data.conversations[0];
       if (!conv) {
+        sessionStorage.removeItem(SESSION_CONVERSATION_KEY);
         setRows([]);
         setConversationId(null);
         return;
       }
       setConversationId(conv.id);
+      sessionStorage.setItem(SESSION_CONVERSATION_KEY, conv.id);
       const mapped: ChatRow[] = conv.messages.map((m) => ({
         id: m.id,
         role: m.role === "USER" ? "user" : "assistant",
@@ -83,8 +90,18 @@ export function ChatWindow() {
   }, []);
 
   useEffect(() => {
-    void refreshHistory();
+    const raw = sessionStorage.getItem(SESSION_CONVERSATION_KEY);
+    const parsed = raw ? z.string().uuid().safeParse(raw) : null;
+    const id = parsed?.success ? parsed.data : null;
+    void refreshHistory(id);
   }, [refreshHistory]);
+
+  const startNewChat = useCallback(() => {
+    sessionStorage.removeItem(SESSION_CONVERSATION_KEY);
+    setConversationId(null);
+    setRows([]);
+    setLoadError(null);
+  }, []);
 
   const handleAsk = useCallback(
     async (question: string) => {
@@ -146,7 +163,11 @@ export function ChatWindow() {
           return;
         }
 
-        setConversationId(payload.conversationId ?? conversationId);
+        const nextId = payload.conversationId ?? conversationId;
+        if (nextId) {
+          sessionStorage.setItem(SESSION_CONVERSATION_KEY, nextId);
+        }
+        setConversationId(nextId);
 
         const ui = (payload.status ?? "error") as UiMessageStatus;
         const grader = payload.evaluation?.grader;
@@ -165,7 +186,7 @@ export function ChatWindow() {
           ),
         );
 
-        await refreshHistory();
+        await refreshHistory(nextId ?? null);
       } catch {
         window.clearTimeout(genTimer);
         setRows((prev) =>
@@ -188,17 +209,25 @@ export function ChatWindow() {
 
   const subtitle = useMemo(
     () =>
-      conversationId
-        ? `Conversation ${conversationId.slice(0, 8)}… — history is stored in Postgres.`
-        : "Ask product questions. Answers are generated, graded, reviewed, and optionally revised once.",
-    [conversationId],
+      "Each browser session has its own chat. The assistant answers from the same instructions each time (no memory of other sessions).",
+    [],
   );
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{subtitle}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-xl text-sm leading-relaxed text-ink-muted">{subtitle}</p>
+        <button
+          type="button"
+          onClick={startNewChat}
+          disabled={loading}
+          className="shrink-0 rounded-full border border-line-strong/60 bg-surface-2 px-4 py-2 text-sm font-semibold text-matcha-deep shadow-sm transition hover:border-matcha hover:bg-surface-user disabled:cursor-not-allowed disabled:opacity-50 dark:text-matcha-glow dark:hover:bg-surface-user/50"
+        >
+          New chat
+        </button>
+      </div>
       {loadError ? (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="rounded-xl border border-strawberry/40 bg-strawberry-soft px-4 py-3 text-sm text-strawberry-deep dark:bg-strawberry/10 dark:text-strawberry" role="alert">
           {loadError}
         </p>
       ) : null}

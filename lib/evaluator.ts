@@ -56,7 +56,7 @@ export class MultiModelEvaluator implements Evaluator {
       messages: graderMessages,
       models: this.graderModels,
       responseFormat: "json",
-      temperature: 0.1,
+      temperature: 0,
     });
 
     if (!graderRes.ok) {
@@ -92,7 +92,7 @@ export class MultiModelEvaluator implements Evaluator {
       messages: reviewerMessages,
       models: this.reviewerModels,
       responseFormat: "json",
-      temperature: 0.1,
+      temperature: 0,
     });
 
     if (!reviewerRes.ok) {

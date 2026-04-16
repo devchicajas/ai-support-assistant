@@ -97,7 +97,7 @@ export async function runPipeline(input: {
         { role: "user", content: prompts.answerUser(input.question) },
       ],
       models: answerModels,
-      temperature: 0.5,
+      temperature: 0,
     }),
   );
 
@@ -226,7 +226,7 @@ export async function runPipeline(input: {
           },
         ],
         models: revisionModels,
-        temperature: 0.4,
+        temperature: 0,
       }),
     );
 

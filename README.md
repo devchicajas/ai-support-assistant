@@ -4,7 +4,8 @@ A small **Next.js** app that helps people ask product-building questions while y
 
 ## Features
 
-- **Chat UI** at `/chat` — question in, answer out, status badge (approved, needs revision, pending review, etc.).
+- **Chat UI** at `/chat` — matcha + strawberry themed layout, **light / dark** toggle (stored in `localStorage` as `product_ai_theme`), question in / answer out, status badges (approved, needs revision, pending review, etc.).
+- **Session-scoped threads** — the browser keeps one active conversation id in **`sessionStorage`** (`product_ai_assistant_conversation_id`); **New chat** starts a fresh conversation. The assistant still answers each question from the same system prompts (no cross-session memory in the model).
 - **Persistence** — conversations, messages, and evaluation payloads in Postgres.
 - **Pipeline** — answer model → grader (JSON scores) → reviewer (JSON decision) → optional single revision.
 - **Evaluator switch** — see [OpenRouter vs Braintrust](#openrouter-vs-braintrust-where-to-switch) below.
@@ -113,7 +114,7 @@ The script reads [`evals/product-assistant-eval-set.json`](evals/product-assista
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST` | `/api/ask` | Body: `{ "question": string, "conversationId"?: uuid }` — rate-limited; max question length 8000 chars |
-| `GET` | `/api/history` | Optional `?conversationId=` — lists conversations and messages |
+| `GET` | `/api/history` | Query **`?conversationId=<uuid>`** (required for data) — returns **at most one** conversation and its messages. Missing or invalid id → `{ "conversations": [] }` (avoids listing everyone’s chats). |
 | `GET` | `/api/metrics` | Aggregate evaluation scores from the DB |
 
 ## Rate limiting
@@ -131,7 +132,7 @@ GitHub Actions workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) r
 ## Project layout (high level)
 
 - `app/` — pages and API routes  
-- `components/` — `ChatWindow`, `AskBox`, `MessageList`  
+- `components/` — `AppHeader`, `ThemeToggle`, `ChatWindow`, `AskBox`, `MessageList`  
 - `lib/` — `openrouter`, `pipeline`, `evaluator`, `prompts`, `retry`, `rateLimit`, `db`, `braintrustLog`  
 - `scripts/` — `run-chica-evals.mjs`  
 - `prisma/` — schema and migrations  
@@ -142,7 +143,7 @@ GitHub Actions workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) r
 
 - **Never commit** `.env` or `.env.local` (they are gitignored).  
 - Rotate keys if they were ever pasted into chat, tickets, or screenshots.  
-- `/api/history` returns **all** conversations — fine for local demos; add auth or per-user scoping before real multi-tenant use.
+- **`GET /api/history`** only returns a conversation when you pass a **valid** `conversationId`; it does **not** enumerate all rows. For true multi-tenant isolation, still add **auth** and server-side checks that the caller may access that id.
 
 ## What’s left (optional)
 
