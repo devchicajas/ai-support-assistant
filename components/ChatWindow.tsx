@@ -127,12 +127,17 @@ export function ChatWindow() {
         window.clearTimeout(genTimer);
 
         if (!res.ok) {
+          const msg =
+            res.status === 429
+              ? ((payload as { message?: string }).message ??
+                `Too many requests. Try again in ${(payload as { retryAfter?: number }).retryAfter ?? "?"}s.`)
+              : "Request failed. Please try again.";
           setRows((prev) =>
             prev.map((r) =>
               r.id === assistantPlaceholder.id
                 ? {
                     ...r,
-                    content: "Request failed. Please try again.",
+                    content: msg,
                     uiStatus: "error" as const,
                   }
                 : r,

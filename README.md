@@ -7,8 +7,9 @@ A small **Next.js** app that helps people ask product-building questions while y
 - **Chat UI** at `/chat` — question in, answer out, status badge (approved, needs revision, pending review, etc.).
 - **Persistence** — conversations, messages, and evaluation payloads in Postgres.
 - **Pipeline** — answer model → grader (JSON scores) → reviewer (JSON decision) → optional single revision.
-- **Evaluator switch** — `EVALUATOR_PROVIDER=multi` (default) or `braintrust` (same OpenRouter eval + **Braintrust** logging). LangSmith / single-model paths are stubs.
-- **Eval dataset** — curated **Chica** questions for manual or scripted testing: [`evals/product-assistant-eval-set.json`](evals/product-assistant-eval-set.json).
+- **Evaluator switch** — see [OpenRouter vs Braintrust](#openrouter-vs-braintrust-where-to-switch) below.
+- **Rate limits** — sliding window on `POST /api/ask` (in-memory; configurable via env).
+- **Eval dataset** — curated **Chica** questions: [`evals/product-assistant-eval-set.json`](evals/product-assistant-eval-set.json), runnable with [`npm run eval:chica`](#chica-eval-batch-script).
 
 ## Stack
 
@@ -16,6 +17,19 @@ A small **Next.js** app that helps people ask product-building questions while y
 - PostgreSQL + Prisma ORM  
 - OpenRouter for LLM calls  
 - Optional [Braintrust](https://www.braintrust.dev/) SDK for eval logging  
+
+## OpenRouter vs Braintrust (where to switch)
+
+| What | Where |
+|------|--------|
+| **Switch mode** | **`.env.local`**: set `EVALUATOR_PROVIDER=multi` (default) or `EVALUATOR_PROVIDER=braintrust`. Restart `npm run dev`. |
+| **Factory that reads that env** | [`lib/evaluator.ts`](lib/evaluator.ts) — function `getEvaluator()` picks `MultiModelEvaluator` vs `BraintrustEvaluator` vs stubs. |
+| **OpenRouter HTTP calls** (answer, grader, reviewer, revision) | [`lib/openrouter.ts`](lib/openrouter.ts) — retries, model fallback lists from `OPENROUTER_*_MODELS` env vars. |
+| **Grader + reviewer prompts** | [`lib/prompts.ts`](lib/prompts.ts) |
+| **Braintrust logging** (only when `braintrust` mode + `BRAINTRUST_API_KEY` set) | [`lib/braintrustLog.ts`](lib/braintrustLog.ts) — `initLogger` + traced span `ProductAssistant_pipeline_eval`. |
+| **Pipeline order** | [`lib/pipeline.ts`](lib/pipeline.ts) — calls `getEvaluator()` after the draft answer exists. |
+
+**Summary:** OpenRouter always powers the **LLM** calls for this MVP. **Braintrust** adds **observability** (logs/scores to your Braintrust project); it does not replace OpenRouter unless you build a different integration later.
 
 ## Prerequisites
 
@@ -42,7 +56,8 @@ A small **Next.js** app that helps people ask product-building questions while y
 
    - `EVALUATOR_PROVIDER=braintrust` and `BRAINTRUST_API_KEY` — log evals to Braintrust ([docs](https://www.braintrust.dev/docs))  
    - `BRAINTRUST_PROJECT_NAME` — defaults to `Product AI Assistant`  
-   - `OPENROUTER_*_MODELS` — comma-separated model ids (see `.env.example`)
+   - `OPENROUTER_*_MODELS` — comma-separated model ids (see `.env.example`)  
+   - `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`, or `RATE_LIMIT_DISABLED=1` for local stress tests  
 
 3. **Database schema**
 
@@ -76,30 +91,52 @@ A small **Next.js** app that helps people ask product-building questions while y
 | `npm run lint` | ESLint |
 | `npm run db:push` | Push Prisma schema to DB (uses `.env.local`) |
 | `npm run db:migrate` | Create/apply migrations (uses `.env.local`) |
+| `npm run eval:chica` | POST every Chica eval question to a running app (see below) |
+
+## Chica eval batch script
+
+With the dev server already running (`npm run dev` with valid `.env.local`):
+
+```bash
+npm run eval:chica
+```
+
+Optional env:
+
+- `EVAL_BASE_URL` — default `http://localhost:3000`  
+- `EVAL_DELAY_MS` — pause between requests (default `600`)  
+
+The script reads [`evals/product-assistant-eval-set.json`](evals/product-assistant-eval-set.json) and prints each row’s HTTP outcome. Exit code is non-zero if any request fails.
 
 ## API routes
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `POST` | `/api/ask` | Body: `{ "question": string, "conversationId"?: uuid }` — runs pipeline, returns answer + status + evaluation |
+| `POST` | `/api/ask` | Body: `{ "question": string, "conversationId"?: uuid }` — rate-limited; max question length 8000 chars |
 | `GET` | `/api/history` | Optional `?conversationId=` — lists conversations and messages |
 | `GET` | `/api/metrics` | Aggregate evaluation scores from the DB |
+
+## Rate limiting
+
+- **`POST /api/ask`** uses an in-memory sliding window per client IP (`x-forwarded-for` → first hop, else `x-real-ip`, else `unknown`).  
+- Defaults: **15** requests per **60s** per IP (`RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`).  
+- **429** responses include `Retry-After` and a JSON body with `error: "rate_limited"`.  
+- On **serverless** with many cold instances, each instance has its own counter; for strict global limits use Redis (e.g. Upstash) later.  
+- Disable for local abuse tests: `RATE_LIMIT_DISABLED=1` in `.env.local`.
+
+## CI
+
+GitHub Actions workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm ci`, `npm run lint`, and `npm run build` on pushes/PRs to `main`/`master`.
 
 ## Project layout (high level)
 
 - `app/` — pages and API routes  
 - `components/` — `ChatWindow`, `AskBox`, `MessageList`  
-- `lib/` — `openrouter`, `pipeline`, `evaluator`, `prompts`, `retry`, `db`, optional `braintrustLog`  
+- `lib/` — `openrouter`, `pipeline`, `evaluator`, `prompts`, `retry`, `rateLimit`, `db`, `braintrustLog`  
+- `scripts/` — `run-chica-evals.mjs`  
 - `prisma/` — schema and migrations  
-- `types/` — Zod-backed evaluation shapes  
+- `types/` — Zod-backed evaluation shapes + evaluator types  
 - `evals/` — **Chica** eval question set (JSON)  
-
-## Testing the Chica eval set
-
-The file [`evals/product-assistant-eval-set.json`](evals/product-assistant-eval-set.json) is **not** auto-run by the server. To use it:
-
-1. Open the JSON and copy any `question` into `/chat`, or  
-2. Add a small script or UI later to batch-submit (not included by default).
 
 ## Security notes
 
@@ -107,14 +144,12 @@ The file [`evals/product-assistant-eval-set.json`](evals/product-assistant-eval-
 - Rotate keys if they were ever pasted into chat, tickets, or screenshots.  
 - `/api/history` returns **all** conversations — fine for local demos; add auth or per-user scoping before real multi-tenant use.
 
-## What’s left (optional next steps)
+## What’s left (optional)
 
 - **Deploy** — Vercel (or similar): set env vars, run migrations against prod DB.  
-- **Auth / sessions** — so each user only sees their own history.  
-- **Rate limits** — protect `POST /api/ask` from abuse and runaway OpenRouter cost.  
-- **Eval runner** — script or page that posts every row from `evals/product-assistant-eval-set.json` and summarizes results.  
-- **LangSmith** — replace stub evaluator with real integration if you standardize on LangChain.  
-- **CI** — GitHub Action: `npm run lint` + `npm run build` on every push.
+- **Auth / sessions** — per-user conversations and history.  
+- **Redis-based rate limits** — shared limiter across serverless instances.  
+- **LangSmith** — replace stub evaluator in [`lib/evaluator.ts`](lib/evaluator.ts) if you standardize on LangChain.  
 
 ---
 

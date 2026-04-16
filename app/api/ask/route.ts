@@ -2,12 +2,13 @@ import { MessageRole, MessageStage, MessageStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { checkAskRateLimit, getClientKeyFromRequest } from "@/lib/rateLimit";
 import { runPipeline } from "@/lib/pipeline";
 
 export const runtime = "nodejs";
 
 const askSchema = z.object({
-  question: z.string().min(1, "question is required"),
+  question: z.string().min(1, "question is required").max(8000, "question is too long"),
   conversationId: z.string().uuid().optional(),
 });
 
@@ -22,6 +23,22 @@ export async function POST(request: Request) {
   const parsed = askSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const clientKey = getClientKeyFromRequest(request);
+  const limited = checkAskRateLimit(clientKey);
+  if (!limited.ok) {
+    return NextResponse.json(
+      {
+        error: "rate_limited",
+        message: "Too many requests. Please wait before asking again.",
+        retryAfter: limited.retryAfterSec,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limited.retryAfterSec) },
+      },
+    );
   }
 
   const { question, conversationId } = parsed.data;
