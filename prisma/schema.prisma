@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum MessageStage {
+  QUESTION
+  DRAFT
+  FINAL
+  EVALUATION
+}
+
+enum MessageStatus {
+  PENDING
+  APPROVED
+  NEEDS_REVISION
+  REJECTED
+  PENDING_REVIEW
+}
+
+model User {
+  id             String         @id @default(uuid())
+  email          String?        @unique
+  createdAt      DateTime       @default(now())
+  conversations  Conversation[]
+}
+
+model Conversation {
+  id        String    @id @default(uuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id])
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([userId])
+}
+
+model Message {
+  id              String        @id @default(uuid())
+  conversationId  String
+  conversation    Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            MessageRole
+  content         String        @db.Text
+  stage           MessageStage
+  status          MessageStatus
+  model           String?
+  parentMessageId String?
+  parent          Message?      @relation("MessageRevision", fields: [parentMessageId], references: [id])
+  children        Message[]     @relation("MessageRevision")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  evaluation      Evaluation?
+
+  @@index([conversationId])
+}
+
+model Evaluation {
+  id           String   @id @default(uuid())
+  messageId    String   @unique
+  message      Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  graderJson   Json?
+  reviewerJson Json?
+  overallScore Float?
+  createdAt    DateTime @default(now())
+}
