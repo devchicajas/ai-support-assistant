@@ -4,7 +4,8 @@
  * - `EVALUATOR_PROVIDER=multi` (default): **OpenRouter** only — grader + reviewer LLM calls, no Braintrust logging.
  * - `EVALUATOR_PROVIDER=braintrust`: same **OpenRouter** grader/reviewer for decisions, plus **Braintrust** `initLogger`
  *   logs (input / output / scores / metadata) to your Braintrust project.
- * - `langsmith` / `single`: placeholders until wired.
+ * - `langsmith`: **placeholder** — returns `pending_review` until someone wires the LangSmith SDK (useful for forks).
+ * - `single`: **placeholder** — future single-model external evaluator hook.
  *
  * **Switching back** to OpenRouter-only with no Braintrust logging: set `EVALUATOR_PROVIDER=multi`.
  *
@@ -144,11 +145,12 @@ export class BraintrustEvaluator implements Evaluator {
   }
 }
 
+/** LangSmith path is not implemented here; stub kept so `EVALUATOR_PROVIDER=langsmith` is discoverable for contributors. */
 export class LangSmithEvaluator implements Evaluator {
   async evaluate(): Promise<EvaluateResult> {
     return {
       decision: "pending_review",
-      feedback: "LangSmith evaluator is not wired yet (placeholder).",
+      feedback: "LangSmith evaluator is a placeholder in this repo — wire the SDK in LangSmithEvaluator to enable.",
       error: "not_implemented",
     };
   }
@@ -172,8 +174,8 @@ function createOpenRouterPair(): MultiModelEvaluator {
 }
 
 export function getEvaluator(): Evaluator {
-  const provider = (process.env.EVALUATOR_PROVIDER ?? "multi").toLowerCase();
-  switch (provider) {
+  const raw = (process.env.EVALUATOR_PROVIDER ?? "multi").toLowerCase();
+  switch (raw) {
     case "braintrust":
       return new BraintrustEvaluator(createOpenRouterPair());
     case "langsmith":

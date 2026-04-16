@@ -22,8 +22,8 @@ A small **Next.js** app that helps people ask product-building questions while y
 
 | What | Where |
 |------|--------|
-| **Switch mode** | **`.env.local`**: set `EVALUATOR_PROVIDER=multi` (default) or `EVALUATOR_PROVIDER=braintrust`. Restart `npm run dev`. |
-| **Factory that reads that env** | [`lib/evaluator.ts`](lib/evaluator.ts) — function `getEvaluator()` picks `MultiModelEvaluator` vs `BraintrustEvaluator` vs stubs. |
+| **Switch mode** | **`.env.local`**: `EVALUATOR_PROVIDER=multi` (default), `braintrust`, `langsmith` (stub), or `single` (stub). Restart `npm run dev`. |
+| **Factory that reads that env** | [`lib/evaluator.ts`](lib/evaluator.ts) — `getEvaluator()` returns `MultiModelEvaluator`, `BraintrustEvaluator`, `LangSmithEvaluator` (placeholder), or `SingleModelEvaluator` (placeholder). |
 | **OpenRouter HTTP calls** (answer, grader, reviewer, revision) | [`lib/openrouter.ts`](lib/openrouter.ts) — retries, model fallback lists from `OPENROUTER_*_MODELS` env vars. |
 | **Grader + reviewer prompts** | [`lib/prompts.ts`](lib/prompts.ts) |
 | **Braintrust logging** (only when `braintrust` mode + `BRAINTRUST_API_KEY` set) | [`lib/braintrustLog.ts`](lib/braintrustLog.ts) — `initLogger` + traced span `ProductAssistant_pipeline_eval`. |
@@ -149,7 +149,7 @@ GitHub Actions workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) r
 - **Deploy** — Vercel (or similar): set env vars, run migrations against prod DB.  
 - **Auth / sessions** — per-user conversations and history.  
 - **Redis-based rate limits** — shared limiter across serverless instances.  
-- **LangSmith** — replace stub evaluator in [`lib/evaluator.ts`](lib/evaluator.ts) if you standardize on LangChain.  
+- **LangSmith SDK** — [`LangSmithEvaluator`](lib/evaluator.ts) is a stub today; fork contributors can replace it with real LangChain/LangSmith calls.
 
 ---
 
