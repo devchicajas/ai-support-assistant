@@ -214,20 +214,23 @@ export function ChatWindow() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-relaxed text-ink-muted">{subtitle}</p>
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-4 rounded-2xl border border-line/60 bg-surface-2/60 p-4 shadow-inner dark:border-line/40 dark:bg-surface-2/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+        <p className="max-w-xl text-[15px] leading-relaxed text-ink-muted">{subtitle}</p>
         <button
           type="button"
           onClick={startNewChat}
           disabled={loading}
-          className="shrink-0 rounded-full border border-line-strong/60 bg-surface-2 px-4 py-2 text-sm font-semibold text-matcha-deep shadow-sm transition hover:border-matcha hover:bg-surface-user disabled:cursor-not-allowed disabled:opacity-50 dark:text-matcha-glow dark:hover:bg-surface-user/50"
+          className="shrink-0 rounded-full border border-line-strong bg-surface-2 px-5 py-2.5 text-sm font-semibold text-matcha-deep shadow-sm transition-all duration-200 hover:border-matcha hover:bg-surface-user hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 dark:text-matcha-glow dark:hover:bg-surface-user/60"
         >
           New chat
         </button>
       </div>
       {loadError ? (
-        <p className="rounded-xl border border-strawberry/40 bg-strawberry-soft px-4 py-3 text-sm text-strawberry-deep dark:bg-strawberry/10 dark:text-strawberry" role="alert">
+        <p
+          className="rounded-2xl border border-strawberry/45 bg-strawberry-soft px-5 py-4 text-[15px] font-medium leading-relaxed text-strawberry-deep shadow-sm dark:border-strawberry/35 dark:bg-strawberry/15 dark:text-danger"
+          role="alert"
+        >
           {loadError}
         </p>
       ) : null}

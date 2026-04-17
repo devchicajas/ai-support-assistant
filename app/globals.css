@@ -3,45 +3,50 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface: #f4f0e8;
-  --surface-2: #fffcf7;
-  --surface-user: #e3efe0;
-  --surface-bot: #fff5f8;
-  --surface-badge: #f0ebe3;
-  --ink: #243024;
-  --ink-muted: #5a6656;
-  --matcha: #5b8a6a;
-  --matcha-deep: #3d6b4d;
-  --matcha-glow: #8fbc8f;
-  --strawberry: #e85571;
-  --strawberry-deep: #c43d5a;
-  --strawberry-soft: #fce4ea;
-  --line: #c5d9bf;
-  --line-strong: #9fb89a;
-  --danger: #c43d5a;
-  --warn: #c9782a;
-  --sky-tint: #6b9bd1;
+  --surface: #f0ebe3;
+  --surface-2: #fffcf8;
+  --surface-user: #ddebd8;
+  --surface-bot: #fff6f9;
+  --surface-badge: #ebe6dc;
+  --ink: #1c261c;
+  --ink-muted: #4a5648;
+  --matcha: #4a7c59;
+  --matcha-deep: #2f553c;
+  --matcha-glow: #6fa67e;
+  --strawberry: #d94866;
+  --strawberry-deep: #b8324f;
+  --strawberry-soft: #fadbe3;
+  --line: #b8cfaf;
+  --line-strong: #8aab82;
+  --danger: #b8324f;
+  --warn: #b86a1f;
+  --sky-tint: #4a86b8;
+  --shadow-color: rgb(47 85 60 / 0.08);
+  --shadow-elevate: 0 1px 2px var(--shadow-color), 0 8px 24px rgb(47 85 60 / 0.06);
 }
 
 .dark {
-  --surface: #0f1411;
-  --surface-2: #171f19;
-  --surface-user: #15231a;
-  --surface-bot: #23181c;
-  --surface-badge: #1f2920;
-  --ink: #e8f0e6;
-  --ink-muted: #9aaa94;
-  --matcha: #7cb88a;
-  --matcha-deep: #a8d4b4;
-  --matcha-glow: #5a9e6c;
-  --strawberry: #ff8fab;
-  --strawberry-deep: #ff6b8d;
-  --strawberry-soft: #3d252c;
-  --line: #2a3d30;
-  --line-strong: #3d5244;
-  --danger: #ff8fab;
-  --warn: #e8a85c;
-  --sky-tint: #7eb8e8;
+  /* Brighter foregrounds for readability */
+  --surface: #0c100d;
+  --surface-2: #161f18;
+  --surface-user: #1a2a1f;
+  --surface-bot: #261a1e;
+  --surface-badge: #1c2820;
+  --ink: #f4fbf3;
+  --ink-muted: #c4d4be;
+  --matcha: #8fd4a0;
+  --matcha-deep: #b8f0c8;
+  --matcha-glow: #6fe08c;
+  --strawberry: #ffa8c0;
+  --strawberry-deep: #ff8fb0;
+  --strawberry-soft: #4a2832;
+  --line: #3a5240;
+  --line-strong: #4d6b55;
+  --danger: #ffb3c9;
+  --warn: #ffd08a;
+  --sky-tint: #a8d8ff;
+  --shadow-color: rgb(0 0 0 / 0.35);
+  --shadow-elevate: 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 40px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
@@ -71,13 +76,18 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   background-color: var(--surface);
   color: var(--ink);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
   background-image:
-    radial-gradient(ellipse 120% 80% at 100% -20%, rgb(232 85 113 / 0.08), transparent 50%),
-    radial-gradient(ellipse 90% 60% at -10% 110%, rgb(91 138 106 / 0.12), transparent 45%);
+    radial-gradient(ellipse 130% 90% at 100% -15%, rgb(232 85 113 / 0.1), transparent 52%),
+    radial-gradient(ellipse 100% 70% at -5% 105%, rgb(74 124 89 / 0.14), transparent 48%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgb(255 252 248 / 0.4), transparent 70%);
 }
 
 html.dark body {
   background-image:
-    radial-gradient(ellipse 120% 80% at 100% -20%, rgb(255 143 171 / 0.06), transparent 50%),
-    radial-gradient(ellipse 90% 60% at -10% 110%, rgb(124 184 138 / 0.08), transparent 45%);
+    radial-gradient(ellipse 130% 90% at 100% -15%, rgb(255 168 192 / 0.09), transparent 52%),
+    radial-gradient(ellipse 100% 70% at -5% 105%, rgb(111 224 140 / 0.07), transparent 48%),
+    radial-gradient(ellipse 80% 50% at 30% 0%, rgb(184 240 200 / 0.04), transparent 55%);
 }

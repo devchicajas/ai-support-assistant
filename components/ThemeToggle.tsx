@@ -29,7 +29,7 @@ export function ThemeToggle() {
   if (!ready) {
     return (
       <span
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 shadow-sm"
         aria-hidden
       />
     );
@@ -39,11 +39,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-ink shadow-sm transition hover:border-matcha/50 hover:bg-surface-user focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-ink shadow-[var(--shadow-elevate)] transition-all duration-200 hover:scale-105 hover:border-matcha/40 hover:bg-surface-user active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha dark:hover:border-matcha-glow/50"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
     >
       <span
-        className={`select-none text-lg leading-none ${dark ? "text-warn" : "text-matcha-deep dark:text-matcha"}`}
+        className={`select-none text-lg leading-none transition-transform duration-200 ${dark ? "text-warn" : "text-matcha-deep dark:text-matcha-glow"}`}
         aria-hidden
       >
         {dark ? "☀" : "☾"}
